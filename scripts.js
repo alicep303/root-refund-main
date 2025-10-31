@@ -98,6 +98,9 @@ form.onsubmit = (Event) => {
         //chama aatualizaçao de totais
         updateTotals()
 
+        //limpa o form
+        formclear() 
+
     }catch (error){
         alert("Não foi possivel atualizar a lista de despesas")
         console.log(error)
@@ -108,7 +111,7 @@ function updateTotals(){
     try{
         // recuperar todos os itens (li) da lista (ul)
         const items = expenseList.children
-        console.log(items)
+        // console.log(items)
 
         //att a quantidade de itens na lista 
         expenseQuantity.textContent = `${items.length} ${items.length > 1 ?"despesas" : "despesa"}`
@@ -117,13 +120,60 @@ function updateTotals(){
         let total = 0
 
         // percorrer cada item (li)
-        for(let item = 0; item < item.length; item++){
+        for(let item = 0; item < items.length; item++){
+            // percorre cadaitem (li) e busca soemente a classe .expense-am
             const itemAmount = items[item].querySelector(".expense-amount")
-            console.log(itemAmount)
+            //  console.log(itemAmount)
+
+            //agora vamos pegar somente ovalor 
+            const value = itemAmount.textContent.replace(/[^\d,]/g,"").replace(",",".")
+           
+            // converter o valor para float
+            const valueFormatted = parseFloat(value)
+            
+
+            //verificar se realmente é um número
+            if(isNaN(valueFormatted)) {
+                return alert ('Não foi possivel calcular o total. O valor não parece ser um número.')
+            }
+
+            //incrementar o valor total
+            total += valueFormatted // total = total + valueFormatted
         }
+
+      // expenseTotal.textContent = total
+    //    expenseAmount.innerHTML = `<small>R$</small> ${string(total).replace("R$", "")}`
+
+     const symbolBRL = document.createElement("small")
+     symbolBRL.textContent = "R$"
+
+    total = formatCurrencyBRL(total).replace("R$","")
+    expenseTotal.innerHTML ="<small>R$</small>"
+    expenseTotal.append(total)
 
     }catch(error){
         console.log(error)
         alert('Não foi possivel atualizar os valores')
     }
+}
+
+expenseList.addEventListener("click",function(event){
+    // console.log(event)
+
+    if(event.target.classList.contains("remove-icon")) {
+        // obter a lista pai do elemento clicando
+        const item = event.target.closest(".expense")
+        item.remove()
+
+    }
+
+    updateTotals()
+})
+
+function formclear(){
+    expense.value = ""
+    category.value = ""
+    amount.value = ""
+
+    expense.focus()
 }
